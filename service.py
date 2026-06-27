@@ -4,14 +4,20 @@ ALPHABET = string.ascii_lowercase + string.ascii_uppercase + string.digits  # 62
 
 
 def encode_base62(num):
+    if num < 0:
+        raise ValueError(f"encode_base62 requires a non-negative integer, got {num}")
+    if num == 0:
+        return ALPHABET[0]
     out = ""
     while num > 0:
         out = ALPHABET[num % 62] + out
         num //= 62
-    return out  # BUG: encode_base62(0) returns "" instead of a valid one-character code
+    return out
 
 
-def record_visit(code, log=[]):  # BUG: mutable default argument is shared across all calls
+def record_visit(code, log=None):
+    if log is None:
+        log = []
     log.append(code)
     return log
 
