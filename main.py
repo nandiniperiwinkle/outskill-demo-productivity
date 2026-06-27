@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.responses import RedirectResponse
 
 from models import ShortenRequest, ShortenResponse, StatsResponse
@@ -11,16 +11,18 @@ store = Storage()
 
 @app.post("/shorten", response_model=ShortenResponse)
 def create_short_url(req: ShortenRequest):
-    code = shorten(store, req.url)  # NOTE: no validation that req.url is a real URL
+    code = shorten(store, req.url)
     return ShortenResponse(code=code, short_url=f"http://snip.url/{code}")
 
 
 @app.get("/{code}")
 def redirect_to_url(code: str):
     long_url = store.get_url(code)
+    if long_url is None:
+        raise HTTPException(status_code=404, detail="Short URL not found")
     store.increment_clicks(code)
     record_visit(code)
-    return RedirectResponse(long_url)  # BUG: unknown code -> long_url is None; should return 404
+    return RedirectResponse(long_url)
 
 
 @app.get("/stats/{code}", response_model=StatsResponse)
