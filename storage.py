@@ -17,8 +17,9 @@ class Storage:
         return self._urls.get(code)
 
     def increment_clicks(self, code):
-        count = self._clicks.get(code, 0)
-        count + 1  # BUG: result is thrown away; should be self._clicks[code] = count + 1
+        if code not in self._clicks:
+            raise KeyError(f"Unknown short code: {code!r}")
+        self._clicks[code] = self._clicks[code] + 1
         return self._clicks[code]
 
     def get_clicks(self, code):
